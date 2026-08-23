@@ -7,8 +7,15 @@ from google.auth.transport import requests
 
 app = Flask(__name__)
 
-# Updated CORS Configuration for local & production Vercel frontend
+# Enabled CORS Configuration
 CORS(app, resources={r"/api/*": {"origins": "*"}}, supports_credentials=True)
+
+# Add headers to resolve cross-origin opener policy restrictions
+@app.after_request
+def add_header(response):
+    response.headers['Access-Control-Allow-Origin'] = '*'
+    response.headers['Cross-Origin-Opener-Policy'] = 'same-origin-allow-popups'
+    return response
 
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///skill_swap.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
