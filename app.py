@@ -8,13 +8,15 @@ from google.auth.transport import requests
 
 app = Flask(__name__)
 
-# Enabled CORS Configuration
-CORS(app, resources={r"/api/*": {"origins": "*"}}, supports_credentials=True)
+# Enabled CORS Configuration with allowed headers
+CORS(app, resources={r"/api/*": {"origins": "*"}}, supports_credentials=True, allow_headers=["Content-Type", "Authorization"])
 
-# Add headers to resolve cross-origin opener policy restrictions
+# Add headers to resolve CORS preflight and cross-origin opener policy restrictions
 @app.after_request
 def add_header(response):
     response.headers['Access-Control-Allow-Origin'] = '*'
+    response.headers['Access-Control-Allow-Headers'] = 'Content-Type, Authorization'
+    response.headers['Access-Control-Allow-Methods'] = 'GET, POST, PUT, DELETE, OPTIONS'
     response.headers['Cross-Origin-Opener-Policy'] = 'same-origin-allow-popups'
     return response
 
