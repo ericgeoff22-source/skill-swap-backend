@@ -8,10 +8,7 @@ from google.auth.transport import requests
 app = Flask(__name__)
 
 # Updated CORS Configuration for local & production Vercel frontend
-CORS(app, origins=[
-    "http://localhost:3000",
-    "https://*.vercel.app"
-], supports_credentials=True)
+CORS(app, resources={r"/api/*": {"origins": "*"}}, supports_credentials=True)
 
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///skill_swap.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
