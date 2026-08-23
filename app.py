@@ -189,9 +189,26 @@ def delete_skill(skill_id):
     if not skill:
         return jsonify({"error": "Skill listing not found"}), 404
 
-    db.session.delete(skill)
-    db.session.commit()
-    return jsonify({"message": "Skill listing deleted successfully", "id": skill_id}), 200
+    try:
+        # Find all trade requests linked to this skill
+        trade_requests = TradeRequest.query.filter_by(skill_id=skill_id).all()
+        trade_ids = [trade.id for trade in trade_requests]
+
+        # Delete all chat messages associated with those trade requests
+        if trade_ids:
+            ChatMessage.query.filter(ChatMessage.trade_id.in_(trade_ids)).delete(synchronize_session=False)
+
+        # Delete the trade requests themselves
+        TradeRequest.query.filter_by(skill_id=skill_id).delete(synchronize_session=False)
+
+        # Delete the main skill listing
+        db.session.delete(skill)
+        db.session.commit()
+
+        return jsonify({"message": "Skill listing deleted successfully", "id": skill_id}), 200
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({"error": f"Failed to delete listing: {str(e)}"}), 500
 
 @app.route('/api/skills/<int:skill_id>', methods=['PUT'])
 def update_skill(skill_id):
