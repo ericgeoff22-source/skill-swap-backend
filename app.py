@@ -1,3 +1,4 @@
+import os
 from flask import Flask, request, jsonify
 from flask_sqlalchemy import SQLAlchemy
 from flask_cors import CORS
@@ -17,7 +18,14 @@ def add_header(response):
     response.headers['Cross-Origin-Opener-Policy'] = 'same-origin-allow-popups'
     return response
 
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///skill_swap.db'
+# Database Configuration (Uses Supabase in Production, SQLite locally)
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///skill_swap.db")
+
+# Convert postgres:// to postgresql:// for SQLAlchemy compatibility
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
+
+app.config['SQLALCHEMY_DATABASE_URI'] = DATABASE_URL
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 db = SQLAlchemy(app)
